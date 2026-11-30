@@ -43,6 +43,9 @@ type UdpTxEndPack struct {
 	IsLlm int32
 	LoginId string
 
+	// 커스텀 TID (python custom_trace_header_key 헤더값) - TxRecord.Uuid(custid 슬롯)로 기록
+	Custid string
+
 	// Processing data
 	ServiceURL     *urlutil.URL
 	McallerUrlHash int32
@@ -102,6 +105,7 @@ func (this *UdpTxEndPack) Clear() {
 
 	this.IsLlm = 0
   this.LoginId = ""
+	this.Custid = ""
 
 	// Processing data
 	this.ServiceURL = nil
@@ -190,6 +194,14 @@ func (this *UdpTxEndPack) Write(dout *io.DataOutputX) {
 		}
 		if this.Ver >= 20106 {
 			dout.WriteTextShortLength(stringutil.ParseStringZeroToEmpty(this.McallerStepId))
+		}
+		if this.Ver >= 20108 {
+			// ver20107 의 LoginId/SessionId/TurnId 자리. 이 브랜치는 세 필드를 다루지 않으므로
+			// 자리만 맞춘다 - Custid 는 그 뒤에 온다.
+			dout.WriteTextShortLength("")
+			dout.WriteTextShortLength("")
+			dout.WriteTextShortLength("")
+			dout.WriteTextShortLength(this.Custid)
 		}
 	} else {
 		// PHP
@@ -310,6 +322,14 @@ func (this *UdpTxEndPack) Read(din *io.DataInputX) {
 		}
 		if this.Ver >= 20106 {
 			this.McallerStepId = stringutil.ParseInt64(din.ReadTextShortLength())
+		}
+		if this.Ver >= 20108 {
+			// ver20107 의 LoginId/SessionId/TurnId 자리. 이 브랜치는 세 필드를 다루지 않으므로
+			// 읽고 버린다 - Custid 는 그 뒤에 온다.
+			din.ReadTextShortLength()
+			din.ReadTextShortLength()
+			din.ReadTextShortLength()
+			this.Custid = din.ReadTextShortLength()
 		}
 	} else {
 		// PHP
