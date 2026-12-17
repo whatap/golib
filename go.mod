@@ -4,7 +4,7 @@ go 1.25.0
 
 // 서버의 Go 가 이보다 낮을 때 자동으로 내려받는 툴체인. 지정하지 않으면 go1.25.0 을 받는데,
 // 그 버전은 `go test -cover` 가 `no such tool "covdata"` 로 실패한다.
-toolchain go1.26.10
+toolchain go1.26.12
 
 require (
 	github.com/google/uuid v1.3.0
